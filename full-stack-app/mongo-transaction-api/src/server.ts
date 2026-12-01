@@ -7,6 +7,9 @@ import {
 import 'dotenv/config'
 import express from 'express'
 import { connectToDb } from './config/mongodb.js'
+import { orderSchema } from './services/order.schema.js'
+import { error } from 'node:console'
+import { success } from 'zod'
 
 const app = express()
 
@@ -41,6 +44,20 @@ async function startServer() {
       productsCollection,
       ordersCollection,
       paymentsCollection,
+    })
+
+    app.post('/orders', async (req, res) => {
+      const result = orderSchema.safeParse(req.body)
+      if (result.success === false) {
+        res.status(400).send({
+          success: false,
+          message: 'Invalid request',
+          error: result.error.issues,
+        })
+        return
+      }
+      const data = await orderService.placeOrder(result.data)
+      res.status(201).send({ success: true, data })
     })
 
     app.listen(PORT, () => {
