@@ -1,4 +1,5 @@
 import type { Collection, Document, ObjectId, MongoClient } from 'mongodb'
+import {PlaceOrderInput} from './order.schema.js'
 
 export interface ProductDocument extends Document {
   _id: string
@@ -32,11 +33,12 @@ interface OrderServiceDependencies {
   paymentsCollection: Collection<PaymentDocument>
 }
 
-interface PlaceOrderInput {
-  userId: string
-  productId: string
-  quantity: number
-}
+// now inferring from zod defination.
+// interface PlaceOrderInput {
+//   userId: string
+//   productId: string
+//   quantity: number
+// }
 
 export class OrderService {
   constructor(private readonly dependencies: OrderServiceDependencies) {}

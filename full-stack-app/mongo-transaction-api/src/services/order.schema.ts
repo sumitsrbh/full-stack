@@ -6,4 +6,4 @@ export const orderSchema = z.object({
   quantity: z.number().int().positive(),
 })
 
-type PlaceOrderInput = z.infer<typeof orderSchema>
+export type PlaceOrderInput = z.infer<typeof orderSchema>
