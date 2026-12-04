@@ -2,8 +2,7 @@ import { projects, tasks } from '../data/store.js'
 import type { Project, Task } from './../data/store.js'
 import type { createTaskLoaders } from '../loaders/task.loader.js'
 import { GraphQLResolveInfo } from 'graphql'
-import { title } from 'node:process'
-import { describe } from 'node:test'
+
 
 type GraphQLContext = {
   loaders: ReturnType<typeof createTaskLoaders>
@@ -30,6 +29,15 @@ type CreateTaskArgs = {
     title: string
     description?: string | null
     projectId: string
+  }
+}
+
+type UpdateTaskArgs = {
+  id: string
+  input: {
+    title?: string | null
+    description?: string | null
+    status?: Task['status'] | null
   }
 }
 
@@ -131,9 +139,29 @@ export const resolvers = {
 
       tasks.push(newTask)
       return newTask
-
     },
-    
+    updateTask: (
+      parent: unknown,
+      args: UpdateTaskArgs,
+      context: GraphQLContext,
+      info: GraphQLResolveInfo,
+    ) => {
+      const index = tasks.findIndex((t) => t.id === args.id)
+      if (index === -1) throw new Error('Task not found')
+
+      const { title, description, status } = args.input
+
+      if (title === null) throw new Error("Title cant'be null")
+      if (status === null) throw new Error("Status cant'be null")
+      const updatedTask: Task = {
+        ...tasks[index],
+        ...(title !== undefined ? { title } : {}),
+        ...(description !== undefined ? { description } : {}),
+        ...(status !== undefined ? { status } : {}),
+      }
+      tasks[index] = updatedTask
+      return updatedTask
+    },
   },
 
   Project: {
