@@ -3,7 +3,6 @@ import type { Project, Task } from './../data/store.js'
 import type { createTaskLoaders } from '../loaders/task.loader.js'
 import { GraphQLResolveInfo } from 'graphql'
 
-
 type GraphQLContext = {
   loaders: ReturnType<typeof createTaskLoaders>
 }
@@ -116,6 +115,8 @@ export const resolvers = {
     ) => {
       const index = projects.findIndex((p) => p.id === args.id)
       if (index === -1) throw new Error('Project not found')
+      const result = tasks.some((t) => t.projectId === args.id)
+      if (result) throw new Error('Cannot delete project with associated tasks')
       projects.splice(index, 1)
       return true
     },
@@ -161,6 +162,17 @@ export const resolvers = {
       }
       tasks[index] = updatedTask
       return updatedTask
+    },
+    deleteTask: (
+      parent: unknown,
+      args: { id: string },
+      context: GraphQLContext,
+      info: GraphQLResolveInfo,
+    ) => {
+      const index = tasks.findIndex((t) => t.id === args.id)
+      if (index === -1) throw new Error('Task not found')
+      tasks.splice(index, 1)
+      return true
     },
   },
 
