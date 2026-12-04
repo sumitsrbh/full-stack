@@ -10,6 +10,7 @@ import { connectToDb } from './config/mongodb.js'
 import { orderSchema } from './services/order.schema.js'
 import { error } from 'node:console'
 import { success } from 'zod'
+import { errorHandler } from './middleware/error-middleware.js'
 
 const app = express()
 
@@ -59,7 +60,7 @@ async function startServer() {
       const data = await orderService.placeOrder(result.data)
       res.status(201).send({ success: true, data })
     })
-
+    app.use(errorHandler)
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`)
     })

@@ -1,5 +1,6 @@
 import type { Collection, Document, ObjectId, MongoClient } from 'mongodb'
-import {PlaceOrderInput} from './order.schema.js'
+import { PlaceOrderInput } from './order.schema.js'
+import { AppError } from '../errors/app-error.js'
 
 export interface ProductDocument extends Document {
   _id: string
@@ -64,7 +65,10 @@ export class OrderService {
             { session, returnDocument: 'after' },
           )
         if (!updatedProduct)
-          throw new Error('Product not found, inactive, or insufficient stock')
+          throw new AppError(
+            'Product not found, inactive, or insufficient stock',
+            409,
+          )
         const totalAmount = updatedProduct.price * input.quantity
 
         const order: OrderDocument = {
