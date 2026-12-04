@@ -1,7 +1,9 @@
-import { projects } from '../data/store.js'
+import { projects, tasks } from '../data/store.js'
 import type { Project, Task } from './../data/store.js'
 import type { createTaskLoaders } from '../loaders/task.loader.js'
 import { GraphQLResolveInfo } from 'graphql'
+import { title } from 'node:process'
+import { describe } from 'node:test'
 
 type GraphQLContext = {
   loaders: ReturnType<typeof createTaskLoaders>
@@ -20,6 +22,14 @@ type UpdateProjectArgs = {
     name?: string | null
     description?: string | null
     status?: Project['status'] | null
+  }
+}
+
+type CreateTaskArgs = {
+  input: {
+    title: string
+    description?: string | null
+    projectId: string
   }
 }
 
@@ -101,6 +111,29 @@ export const resolvers = {
       projects.splice(index, 1)
       return true
     },
+    createTask: (
+      parent: unknown,
+      args: CreateTaskArgs,
+      context: GraphQLContext,
+      info: GraphQLResolveInfo,
+    ) => {
+      const result = projects.find((p) => p.id === args.input.projectId)
+
+      if (!result) throw new Error('Project not found ')
+
+      const newTask: Task = {
+        id: crypto.randomUUID(),
+        title: args.input.title,
+        description: args.input.description ?? null,
+        status: 'TODO',
+        projectId: args.input.projectId,
+      }
+
+      tasks.push(newTask)
+      return newTask
+
+    },
+    
   },
 
   Project: {

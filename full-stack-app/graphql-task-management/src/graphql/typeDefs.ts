@@ -9,6 +9,7 @@ export const typeDefs = `#graphql
   createProject(input:CreateProjectInput!):Project!
   updateProject(id:ID!,input:UpdateProjectInput!): Project!
   deleteProject(id:ID!):Boolean!
+  createTask(input: CreateTaskInput!): Task!
   }
 
   enum ProjectStatus{
@@ -55,4 +56,11 @@ input UpdateProjectInput{
  description:String,
  status: ProjectStatus
 }
+
+input CreateTaskInput{
+ title: String !
+ description: String
+ projectId:ID !
+}
+
 `
