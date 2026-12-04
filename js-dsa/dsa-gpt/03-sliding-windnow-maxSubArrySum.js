@@ -9,16 +9,15 @@ Instead of summing all three elements every time, update the previous sum:
 This gives O(n) time and O(1) auxiliary space.
 */
 
-
 const arr = [2, 1, 5, 1, 3, 2, 9]
 const k = 3
 
 function maxSubarraySum(arr, k) {
   let firstWindow = 0
-  for (let i = 0; i < k; i++) {
+  for (var i = 0; i < k; i++) {
     firstWindow = firstWindow + arr[i]
   }
-  let i = k
+  // let i = k when we used let i=0 for the previous loop, we had to re-initiate i
   let windowSum = firstWindow
   let maxSubArray = firstWindow
   while (i < arr.length) {
