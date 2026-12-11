@@ -7,6 +7,7 @@ import type {
   PaymentDocument,
 } from '../types/index.js'
 import { AppError } from '../errors/app-error.js'
+import { createHash } from 'node:crypto'
 
 interface OrderServiceDependencies {
   client: MongoClient
@@ -14,6 +15,18 @@ interface OrderServiceDependencies {
   ordersCollection: Collection<OrderDocument>
   paymentsCollection: Collection<PaymentDocument>
   IdempotencyCollection: Collection<IdempotencyDocument>
+}
+
+function createOrderRequestHash(input: PlaceOrderInput): string {
+  const normalisedPayload = {
+    userId: input.userId,
+    productId: input.productId,
+    quantity: input.quantity,
+  }
+
+  return createHash('sha256')
+    .update(JSON.stringify(normalisedPayload))
+    .digest('hex')
 }
 
 export class OrderService {
