@@ -1,15 +1,14 @@
-import {
-  OrderService,
-  type ProductDocument,
-  type OrderDocument,
-  type PaymentDocument,
-} from './services/order.service.js'
+import { OrderService } from './services/order.service.js'
+import type {
+  ProductDocument,
+  PaymentDocument,
+  IdempotencyDocument,
+  OrderDocument,
+} from '../src/types/index.js'
 import 'dotenv/config'
 import express from 'express'
 import { connectToDb } from './config/mongodb.js'
 import { orderSchema } from './services/order.schema.js'
-import { error } from 'node:console'
-import { success } from 'zod'
 import { errorHandler } from './middleware/error-middleware.js'
 
 const app = express()
@@ -39,12 +38,15 @@ async function startServer() {
     const productsCollection = db.collection<ProductDocument>('products')
     const ordersCollection = db.collection<OrderDocument>('orders')
     const paymentsCollection = db.collection<PaymentDocument>('payments')
+    const IdempotencyCollection =
+      db.collection<IdempotencyDocument>('idempotency_keys')
 
     const orderService = new OrderService({
       client,
       productsCollection,
       ordersCollection,
       paymentsCollection,
+      IdempotencyCollection,
     })
 
     app.post('/orders', async (req, res) => {

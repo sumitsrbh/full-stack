@@ -1,45 +1,20 @@
-import type { Collection, Document, ObjectId, MongoClient } from 'mongodb'
+import type { Collection, MongoClient } from 'mongodb'
 import type { PlaceOrderInput } from './order.schema.js'
+import type {
+  ProductDocument,
+  OrderDocument,
+  IdempotencyDocument,
+  PaymentDocument,
+} from '../types/index.js'
 import { AppError } from '../errors/app-error.js'
-
-export interface ProductDocument extends Document {
-  _id: string
-  name: string
-  price: number
-  stock: number
-  status: 'active' | 'inactive'
-}
-
-export interface OrderDocument extends Document {
-  userId: string
-  productId: string
-  quantity: number
-  unitPrice: number
-  totalAmount: number
-  status: 'PENDING' | 'COMPLETED' | 'CANCELLED' | 'FAILED'
-  createdAt: Date
-}
-export interface PaymentDocument extends Document {
-  userId: string
-  orderId: ObjectId
-  amount: number
-  status: 'PENDING' | 'COMPLETED' | 'CANCELLED' | 'FAILED'
-  createdAt: Date
-}
 
 interface OrderServiceDependencies {
   client: MongoClient
   productsCollection: Collection<ProductDocument>
   ordersCollection: Collection<OrderDocument>
   paymentsCollection: Collection<PaymentDocument>
+  IdempotencyCollection: Collection<IdempotencyDocument>
 }
-
-// now inferring from zod defination.
-// interface PlaceOrderInput {
-//   userId: string
-//   productId: string
-//   quantity: number
-// }
 
 export class OrderService {
   constructor(private readonly dependencies: OrderServiceDependencies) {}

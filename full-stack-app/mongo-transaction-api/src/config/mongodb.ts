@@ -24,7 +24,7 @@ export async function connectToDb() {
 export async function initaliseCollection(db: Db) {
   await db
     .collection('idempotency_keys')
-    .createIndex({ key: 1 }, { unique: true })
+    .createIndex({ key: 1 }, { unique: true }, {})
 
   console.log('Idempotency unique index created')
 }
