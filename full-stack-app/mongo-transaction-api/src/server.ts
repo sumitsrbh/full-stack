@@ -50,6 +50,15 @@ async function startServer() {
     })
 
     app.post('/orders', async (req, res) => {
+      const idempotencyKey = req.get('Idempotency-Key')?.trim()
+
+      if (!idempotencyKey) {
+        res.status(400).json({
+          success: false,
+          message: 'Idempotency-Key header is required',
+        })
+        return
+      }
       const result = orderSchema.safeParse(req.body)
       if (result.success === false) {
         res.status(400).send({
@@ -59,7 +68,7 @@ async function startServer() {
         })
         return
       }
-      const data = await orderService.placeOrder(result.data)
+      const data = await orderService.placeOrder(result.data, idempotencyKey)
       res.status(201).send({ success: true, data })
     })
     app.use(errorHandler)

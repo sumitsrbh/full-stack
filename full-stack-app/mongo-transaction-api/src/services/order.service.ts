@@ -19,7 +19,7 @@ interface OrderServiceDependencies {
 export class OrderService {
   constructor(private readonly dependencies: OrderServiceDependencies) {}
 
-  async placeOrder(input: PlaceOrderInput) {
+  async placeOrder(input: PlaceOrderInput, idempotencyKey: string) {
     const session = this.dependencies.client.startSession()
 
     try {
