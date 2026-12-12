@@ -38,7 +38,7 @@ async function startServer() {
     const productsCollection = db.collection<ProductDocument>('products')
     const ordersCollection = db.collection<OrderDocument>('orders')
     const paymentsCollection = db.collection<PaymentDocument>('payments')
-    const IdempotencyCollection =
+    const idempotencyCollection =
       db.collection<IdempotencyDocument>('idempotency_keys')
 
     const orderService = new OrderService({
@@ -46,7 +46,7 @@ async function startServer() {
       productsCollection,
       ordersCollection,
       paymentsCollection,
-      IdempotencyCollection,
+      idempotencyCollection,
     })
 
     app.post('/orders', async (req, res) => {

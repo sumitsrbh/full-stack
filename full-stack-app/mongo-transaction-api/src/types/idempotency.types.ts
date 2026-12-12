@@ -2,7 +2,7 @@ import { Document } from 'mongodb'
 
 export interface IdempotencyDocument extends Document {
   key: string
-  requestHast: string
+  requestHash: string
   status: 'PENDING' | 'SUCCESS'
   response?: {
     statusCode: number

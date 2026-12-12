@@ -14,7 +14,7 @@ interface OrderServiceDependencies {
   productsCollection: Collection<ProductDocument>
   ordersCollection: Collection<OrderDocument>
   paymentsCollection: Collection<PaymentDocument>
-  IdempotencyCollection: Collection<IdempotencyDocument>
+  idempotencyCollection: Collection<IdempotencyDocument>
 }
 
 function createOrderRequestHash(input: PlaceOrderInput): string {
@@ -33,11 +33,45 @@ export class OrderService {
   constructor(private readonly dependencies: OrderServiceDependencies) {}
 
   async placeOrder(input: PlaceOrderInput, idempotencyKey: string) {
+    const requestHash = createOrderRequestHash(input)
     const session = this.dependencies.client.startSession()
 
     try {
       const result = await session.withTransaction(async () => {
+        const existingRecord =
+          await this.dependencies.idempotencyCollection.findOne({
+            key: idempotencyKey,
+          })
+        if (existingRecord) {
+          if (existingRecord.requestHash !== requestHash) {
+            throw new AppError(
+              'Idempotency key resued with different request data',
+              409,
+            )
+          }
+
+          if (existingRecord.status === 'SUCCESS') {
+            if (!existingRecord.response) {
+              throw new Error('Completed idempotency record has no response')
+            }
+            return existingRecord.response.body
+          }
+          throw new AppError('Request is already being processed', 409)
+        }
+
         //Transaction operaton
+        const createdAt = new Date()
+        const expiresAt = new Date(createdAt.getTime() + 24 * 60 * 60 * 1000)
+        await this.dependencies.idempotencyCollection.insertOne(
+          {
+            key: idempotencyKey,
+            requestHash,
+            status: 'PENDING',
+            createdAt,
+            expiresAt,
+          },
+          { session },
+        )
         const updatedProduct =
           await this.dependencies.productsCollection.findOneAndUpdate(
             {
@@ -88,11 +122,34 @@ export class OrderService {
             session,
           })
 
-        return {
+        const responseBody = {
           orderId: orderResult.insertedId,
           paymentId: paymentResult.insertedId,
           totalAmount,
         }
+
+        const IdempotencyUpdate =
+          this.dependencies.idempotencyCollection.updateOne(
+            {
+              key: idempotencyKey,
+              requestHash,
+              status: 'PENDING',
+            },
+            {
+              $set: {
+                status: 'SUCCESS',
+                response: {
+                  statusCode: 201,
+                  body: responseBody,
+                },
+              },
+            },
+            { session },
+          )
+        if ((await IdempotencyUpdate).matchedCount !== 1) {
+          throw new Error('Failed to complete idempotency record')
+        }
+        return responseBody
       })
       return result
     } finally {
